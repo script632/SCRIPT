@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MelBet - Gems Script</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --dark: #0a0a12;
+    --card: #12121e;
+    --border: #2a2a40;
+    --cyan: #00e5ff;
+    --gem: #00e5ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,215,0,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* =================== SCREENS =================== */
+  .screen { display: none; width: 100%; max-width: 420px; padding: 16px; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* =================== HEADER =================== */
+  .logo {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .logo-text {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FFA500, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 18px rgba(255,215,0,0.5));
+  }
+  .logo-sub {
+    color: #888;
+    font-size: 0.8rem;
+    margin-top: 2px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  /* =================== CARD =================== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 24px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,215,0,0.05);
+  }
+
+  .card-title {
+    color: var(--gold);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* =================== PROMO BOX =================== */
+  .promo-box {
+    background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,165,0,0.04));
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .promo-label { color: #aaa; font-size: 0.78rem; margin-bottom: 6px; }
+  .promo-code {
+    color: var(--gold);
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+  .promo-note { color: #ff9800; font-size: 0.75rem; margin-top: 6px; font-weight: 600; }
+
+  /* =================== FORM =================== */
+  .form-group { margin-bottom: 16px; }
+  .form-label { color: #aaa; font-size: 0.82rem; margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    background: #0d0d1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    direction: ltr;
+    text-align: left;
+  }
+  .form-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.1);
+  }
+
+  /* =================== BUTTON =================== */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #111;
+    box-shadow: 0 4px 20px rgba(255,165,0,0.4);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(255,165,0,0.6); }
+  .btn-gold:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #aaa;
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* =================== LOADING =================== */
+  .loading-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .spinner {
+    width: 60px; height: 60px;
+    border: 3px solid rgba(255,215,0,0.15);
+    border-top: 3px solid var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--gold); font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+  .loading-sub { color: #666; font-size: 0.82rem; }
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,215,0,0.1);
+    border-radius: 4px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD700, #FFA500);
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* =================== USER BAR =================== */
+  .user-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .user-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 20px;
+    padding: 6px 14px;
+  }
+  .user-dot { width: 8px; height: 8px; background: #00e676; border-radius: 50%; box-shadow: 0 0 6px #00e676; }
+  .user-name { color: var(--gold); font-size: 0.82rem; font-weight: 700; }
+  .balance-badge {
+    background: rgba(255,215,0,0.06);
+    border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: #aaa;
+    font-size: 0.78rem;
+  }
+  .balance-badge span { color: var(--gold); font-weight: 700; }
+
+  /* =================== GAME =================== */
+  .game-title {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    background: #12121e;
+    border: 1px solid #1e1e30;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .cell.gem-revealed {
+    background: linear-gradient(135deg, #0d2533, #0a1a2a);
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(0,229,255,0.3), inset 0 0 10px rgba(0,229,255,0.05);
+    animation: gemAppear 0.4s ease;
+  }
+
+  @keyframes gemAppear {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .gem-icon {
+    font-size: 1.5rem;
+    filter: drop-shadow(0 0 8px rgba(0,229,255,0.8));
+    animation: gemPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes gemPulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(0,229,255,0.7)); }
+    50% { filter: drop-shadow(0 0 14px rgba(0,229,255,1)); }
+  }
+
+  .gem-count-badge {
+    position: absolute;
+    top: 3px; right: 4px;
+    font-size: 0.6rem;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  /* =================== RESULT BANNER =================== */
+  .result-banner {
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,165,0,0.05));
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 18px;
+    animation: fadeIn 0.3s ease;
+  }
+  .result-number {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(255,215,0,0.7);
+  }
+  .result-label { color: #888; font-size: 0.8rem; margin-top: 2px; }
+
+  /* =================== GAME BUTTONS =================== */
+  .game-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .btn-again {
+    background: #1a1a2e;
+    border: 1px solid var(--border);
+    color: #ccc;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-again:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn-start {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border: none;
+    color: #111;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(255,165,0,0.4);
+  }
+  .btn-start:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,165,0,0.6); }
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* =================== TELEGRAM LINKS =================== */
+  .tg-section {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .tg-title { color: #666; font-size: 0.75rem; text-align: center; margin-bottom: 10px; }
+  .tg-links { display: flex; gap: 8px; }
+  .tg-link {
+    flex: 1;
+    background: rgba(0,136,204,0.1);
+    border: 1px solid rgba(0,136,204,0.2);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .tg-link:hover { background: rgba(0,136,204,0.2); border-color: rgba(0,136,204,0.5); transform: translateY(-1px); }
+  .tg-icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+  .tg-text { color: #00a8e8; font-size: 0.72rem; font-weight: 600; }
+
+  /* =================== ERROR =================== */
+  .error-msg {
+    background: rgba(255,50,50,0.1);
+    border: 1px solid rgba(255,50,50,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #ff6b6b;
+    font-size: 0.82rem;
+    text-align: center;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .error-msg.show { display: block; animation: fadeIn 0.3s ease; }
+
+  /* =================== DIVIDER =================== */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 16px 0;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--border);
+  }
+  .divider span { color: #444; font-size: 0.75rem; }
+
+  /* shimmer on cells */
+  .cell::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.02) 50%, transparent 60%);
+    opacity: 0;
+  }
+  .cell.gem-revealed::after { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="screen active" id="loginScreen">
+  <div class="logo">
+    <div class="logo-text">💎 MELBET</div>
+    <div class="logo-sub">GEMS SCRIPT</div>
+  </div>
+
+  <div class="card">
+    <div class="promo-box">
+      <div class="promo-label">🎁 كود البرومو الحصري</div>
+      <div class="promo-code">VIPBET090</div>
+      <div class="promo-note">⚡ سجّل بـ 300 جنيه أو أكتر واستخدم الكود</div>
+    </div>
+
+    <div class="card-title">🔐 تسجيل الدخول</div>
+
+    <div class="error-msg" id="errorMsg">❌ اسم المستخدم أو الباسورد غلط</div>
+
+    <div class="form-group">
+      <label class="form-label">🪪 اسم المستخدم (ID)</label>
+      <input class="form-input" id="usernameInput" type="tel" placeholder="أدخل 10 أرقام" autocomplete="off" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">🔑 الباسورد</label>
+      <input class="form-input" id="passwordInput" type="password" placeholder="••••••••••" autocomplete="off" />
+    </div>
+
+    <button class="btn btn-gold" onclick="doLogin()">🚀 دخول</button>
+
+    <div class="divider"><span>قنوات التليجرام</span></div>
+
+    <div class="tg-links">
+      <a href="https://t.me/vip_fifa632" target="_blank" class="tg-link">
+        <span class="tg-icon">✈️</span>
+        <span class="tg-text">القناة الأساسية</span>
+      </a>
+      <a href="https://t.me/VIPELKI9G" target="_blank" class="tg-link">
+        <span class="tg-icon">✈️</span>
+        <span class="tg-text">القناة الثانية</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div class="screen" id="loadingScreen">
+  <div class="logo">
+    <div class="logo-text">💎 MELBET</div>
+    <div class="logo-sub">GEMS SCRIPT</div>
+  </div>
+  <div class="card">
+    <div class="loading-screen">
+      <div class="spinner"></div>
+      <div class="loading-text">جاري الاتصال بالسيرفر...</div>
+      <div class="loading-sub" id="loadingStep">جاري التحقق من البيانات...</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div class="screen" id="gameScreen">
+  <div class="logo">
+    <div class="logo-text">💎 MELBET</div>
+    <div class="logo-sub">GEMS SCRIPT</div>
+  </div>
+
+  <div class="card">
+    <div class="user-bar">
+      <div class="user-badge">
+        <div class="user-dot"></div>
+        <span class="user-name" id="displayUser">VIP00</span>
+      </div>
+      <div class="balance-badge">الرصيد: <span>⚡ VIP</span></div>
+    </div>
+
+    <div class="game-title">💎 توقع عدد الجواهر</div>
+
+    <div class="grid" id="gameGrid"></div>
+
+    <div class="game-buttons">
+      <button class="btn-again" onclick="resetGrid()">🔄 Again</button>
+      <button class="btn-start" id="startBtn" onclick="startGame()">▶ Start</button>
+    </div>
+
+    <div class="tg-section">
+      <div class="tg-title">📢 تابع القنوات للتوقعات اليومية</div>
+      <div class="tg-links">
+        <a href="https://t.me/vip_fifa632" target="_blank" class="tg-link">
+          <span class="tg-icon">✈️</span>
+          <span class="tg-text">القناة الأساسية</span>
+        </a>
+        <a href="https://t.me/VIPELKI9G" target="_blank" class="tg-link">
+          <span class="tg-icon">✈️</span>
+          <span class="tg-text">القناة الثانية</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== AUTH =====
+  function doLogin() {
+    const u = document.getElementById('usernameInput').value.trim();
+    const p = document.getElementById('passwordInput').value.trim();
+    const err = document.getElementById('errorMsg');
+
+    const validID = /^\d{10}$/.test(u);
+    const validPass = (p === 'VIP00' || p === 'VIPBET090');
+
+    if (validID && validPass) {
+      err.classList.remove('show');
+      document.getElementById('displayUser').textContent = u;
+      showLoading();
+    } else {
+      err.classList.add('show');
+      document.getElementById('usernameInput').style.borderColor = '#ff6b6b';
+      document.getElementById('passwordInput').style.borderColor = '#ff6b6b';
+      setTimeout(() => {
+        document.getElementById('usernameInput').style.borderColor = '';
+        document.getElementById('passwordInput').style.borderColor = '';
+      }, 2000);
+    }
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('loginScreen').classList.contains('active')) {
+      doLogin();
+    }
+  });
+
+  // ===== LOADING =====
+  function showLoading() {
+    showScreen('loadingScreen');
+    const steps = [
+      'جاري التحقق من البيانات...',
+      'جاري الاتصال بالسيرفر...',
+      'جاري تحميل السكريبت...',
+      'تم الاتصال بنجاح ✓'
+    ];
+    let progress = 0;
+    let stepIdx = 0;
+    const fill = document.getElementById('progressFill');
+    const stepEl = document.getElementById('loadingStep');
+
+    const interval = setInterval(() => {
+      progress += 2;
+      fill.style.width = progress + '%';
+
+      if (progress === 30) stepEl.textContent = steps[1];
+      if (progress === 60) stepEl.textContent = steps[2];
+      if (progress === 90) stepEl.textContent = steps[3];
+
+      if (progress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          showScreen('gameScreen');
+          buildGrid();
+        }, 500);
+      }
+    }, 50);
+  }
+
+  // ===== SCREENS =====
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ===== GAME =====
+  const TOTAL_CELLS = 25;
+  let gameRunning = false;
+
+  function buildGrid() {
+    const grid = document.getElementById('gameGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.id = 'cell-' + i;
+      grid.appendChild(cell);
+    }
+    
+    document.getElementById('startBtn').disabled = false;
+    gameRunning = false;
+  }
+
+  function resetGrid() {
+    buildGrid();
+  }
+
+  function getWeightedGemCount() {
+    // Heavy weight toward 5-7, rare for 10-15
+    const weights = [
+      { count: 5,  weight: 30 },
+      { count: 6,  weight: 25 },
+      { count: 7,  weight: 20 },
+      { count: 8,  weight: 10 },
+      { count: 9,  weight: 6  },
+      { count: 10, weight: 4  },
+      { count: 11, weight: 2  },
+      { count: 12, weight: 1.5},
+      { count: 13, weight: 0.8},
+      { count: 14, weight: 0.5},
+      { count: 15, weight: 0.2},
+    ];
+    const totalW = weights.reduce((a, b) => a + b.weight, 0);
+    let r = Math.random() * totalW;
+    for (const w of weights) {
+      r -= w.weight;
+      if (r <= 0) return w.count;
+    }
+    return 5;
+  }
+
+  function startGame() {
+    if (gameRunning) return;
+    gameRunning = true;
+    document.getElementById('startBtn').disabled = true;
+
+    // Clear any gems first
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      const c = document.getElementById('cell-' + i);
+      c.className = 'cell';
+      c.innerHTML = '';
+    }
+    
+
+    const gemCount = 5;
+
+    // Pick random positions
+    const positions = [];
+    while (positions.length < gemCount) {
+      const pos = Math.floor(Math.random() * TOTAL_CELLS);
+      if (!positions.includes(pos)) positions.push(pos);
+    }
+
+    // Reveal with stagger
+    positions.forEach((pos, idx) => {
+      setTimeout(() => {
+        const cell = document.getElementById('cell-' + pos);
+        cell.className = 'cell gem-revealed';
+        cell.innerHTML = '<span class="gem-icon">💎</span>';
+
+        // After last gem, keep start locked until Again is pressed
+        if (idx === positions.length - 1) {
+          setTimeout(() => {
+            gameRunning = true;
+            document.getElementById('startBtn').disabled = true;
+          }, 300);
+        }
+      }, idx * 120 + 100);
+    });
+  }
+
+  // Init grid on load (will be rebuilt after login)
+  buildGrid();
+</script>
+</body>
+</html>
